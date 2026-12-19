@@ -115,29 +115,31 @@ class Experiment:
 
 
 # -------------------------------------------------------------------------
-# EDIT ONLY THESE FOUR PATHS.
-# The duration mapping below already matches your r1-r4 experiment.
+# Put the four recordings (r_1.dat ... r_4.dat) in DATA_DIR, or change DATA_DIR.
+# The duration mapping below matches the r1-r4 experiment.
 # -------------------------------------------------------------------------
+
+DATA_DIR = ROOT / "data" / "duration_experiment"
 
 EXPERIMENTS = (
     Experiment(
         "r1_100ms",
-        Path(r"D:\RGB Events\DATASET\new\orange_new\r_1.dat"),
+        DATA_DIR / "r_1.dat",
         illumination_us=100_000,
     ),
     Experiment(
         "r2_10ms",
-        Path(r"D:\RGB Events\DATASET\new\orange_new\r_2.dat"),
+        DATA_DIR / "r_2.dat",
         illumination_us=10_000,
     ),
     Experiment(
         "r3_1ms",
-        Path(r"D:\RGB Events\DATASET\new\orange_new\r_3.dat"),
+        DATA_DIR / "r_3.dat",
         illumination_us=1_000,
     ),
     Experiment(
         "r4_500us",
-        Path(r"D:\RGB Events\DATASET\new\orange_new\r_4.dat"),
+        DATA_DIR / "r_4.dat",
         illumination_us=500,
     ),
 )

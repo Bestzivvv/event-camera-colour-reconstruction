@@ -15,6 +15,13 @@ The work covers:
 
 The current system should be regarded as an **experimental colour-response analysis framework**, rather than a calibrated or universally robust RGB reconstruction system.
 
+**At a glance**
+
+- **Question:** can a monochrome event camera recover relative colour information under sequential RGB illumination?
+- **Result:** ROI-level relative RGB responses can be estimated and visualised as pseudo-colour, but they are sensitive to illumination duration (100 ms to 500 µs).
+- **Hardware:** Prophesee EVK4 (1280 × 720) + Arduino-controlled RGB light.
+- **Read more:** [Research Report](docs/Research_Report.pdf) · [Technical Report](docs/technical_report.pdf) · [Quick start](#running-the-main-pipeline)
+
 ---
 
 ## Project Demo
@@ -799,6 +806,8 @@ The cross-duration robustness analysis can be run using:
 ```bash
 python run_duration_experiment.py
 ```
+
+Place the four recordings in `data/duration_experiment/` as `r_1.dat` to `r_4.dat`, or change `DATA_DIR` at the top of `run_duration_experiment.py`.
 
 The script is designed to compare the four experimental conditions:
 
