@@ -1,14 +1,7 @@
-"""ROI selection and quantitative event-response analysis.
+"""ROI drawing and ON/OFF event counting inside each RGB window.
 
-This module handles the spatial part of the experiment:
-    1. build a clear event reference image,
-    2. interactively draw polygonal ROIs,
-    3. make nested ROIs mutually exclusive when requested,
-    4. count ON/OFF events in fixed RGB response windows,
-    5. export ROI-response and repeatability summaries.
-
-Display accumulation is intentionally separated from the quantitative response
-windows so a longer reference frame does not alter the colour measurement.
+The reference image used for drawing ROIs is built separately, so its
+accumulation time does not affect the measured response.
 """
 
 from __future__ import annotations

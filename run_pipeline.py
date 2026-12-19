@@ -1,10 +1,7 @@
-"""End-to-end runner for the refactored DVS colour-response project.
+"""Run the full colour-response pipeline on one DAT recording.
 
-Edit DATA_FILE before running:
+Set DATA_FILE below, then run from the repository root:
     python run_pipeline.py
-
-Dependencies:
-    python -m pip install numpy opencv-python matplotlib pillow
 """
 
 from __future__ import annotations
@@ -56,9 +53,7 @@ from colour_mapping import (  # noqa: E402
 )
 
 
-# -----------------------------------------------------------------------------
 # Experiment settings
-# -----------------------------------------------------------------------------
 DATA_FILE = Path("data/example.dat")
 SKIP_BEFORE_TIME_US = 0
 

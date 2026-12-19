@@ -1,14 +1,7 @@
-"""Low-level Prophesee DAT decoding and time-window readers.
+"""Read Prophesee DAT files (CD v2, 8-byte events) into numpy arrays.
 
-This module contains only file I/O and event decoding.  It deliberately knows
-nothing about RGB timing, ROIs or colour reconstruction, which makes it useful
-for testing the raw event stream independently from the rest of the pipeline.
-
-The current parser follows the format used by the original project:
-    - CD DAT version 2
-    - event type 0 or 12
-    - 8-byte events (uint32 timestamp + uint32 packed address/polarity)
-    - x: bits 0..13, y: bits 14..27, polarity: bit 28
+Event layout: uint32 timestamp, then uint32 with x in bits 0-13,
+y in bits 14-27 and polarity in bit 28.
 """
 
 from __future__ import annotations

@@ -1,13 +1,8 @@
-"""ON-peak colour-response mapping and pseudo-colour visualization.
+"""Turn ROI responses into relative RGB vectors and pseudo-colour GIFs.
 
-The project does not claim calibrated RGB recovery.  The colour feature is the
-same ON_PEAK rule used by the original working script:
-    - for each ROI, take the maximum ON density across repeats for R, G and B,
-    - normalise [R_peak, G_peak, B_peak] into a relative response vector,
-    - map that vector to active event pixels for pseudo-colour display.
-
-An optional symmetric activity-based brightness multiplier is display-only and
-is kept separate from the exported response vector.
+For each ROI the peak ON density under R, G and B is normalised into a
+relative response (not calibrated RGB). The optional brightness scaling only
+affects the GIF, not the exported vectors.
 """
 
 from __future__ import annotations

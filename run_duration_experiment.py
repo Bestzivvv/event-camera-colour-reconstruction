@@ -1,50 +1,12 @@
-"""Quantitative illumination-duration experiment for the event-camera project.
+"""Compare RGB responses across four illumination durations (r1-r4).
 
-Purpose
--------
-Compare the same scene and the same ROI polygons across four illumination
-durations:
-
-    r1: 100 ms illumination + 500 us dark
-    r2:  10 ms illumination + 500 us dark
-    r3:   1 ms illumination + 500 us dark
-    r4: 500 us illumination + 500 us dark
-
-The script performs two analyses for every recording:
-
-1. FULL window
-   The quantitative response window equals the illumination/fade duration.
-
-2. FIXED_500US window
-   Every recording is measured using only the first 500 us after each
-   predicted RGB onset.  This separates early transient behaviour from
-   long-window temporal/PWM accumulation.
-
-For each analysis it exports:
-    - raw ON/OFF measurements,
-    - time-normalised event rates,
-    - ON_PEAK response vectors (baseline method),
-    - ON_MEAN response vectors,
-    - ON_MEDIAN response vectors,
-    - positive NET_MEAN response vectors,
-    - positive NET_MEDIAN response vectors,
-    - repeatability statistics,
-    - ROI separability,
-    - cross-duration response distances,
-    - comparison plots.
-
-Important
----------
-The same polygon coordinates are reused for all recordings.  This is only a
-controlled comparison if the camera, object and scene geometry remained fixed
-between r1-r4.  Inspect the automatically saved ROI alignment-check images.
-
-Run from the repository root:
+r1: 100 ms, r2: 10 ms, r3: 1 ms, r4: 500 us illumination, each with 500 us dark.
+Each recording is analysed twice: over the full illumination window, and over
+only the first 500 us after each onset (to separate the early transient from
+longer PWM accumulation). The same ROI polygons are used for all four
+recordings, so the camera and scene must not move between them.
 
     python run_duration_experiment.py
-
-This script uses the existing modules in src/ and does not replace the normal
-run_pipeline.py workflow.
 """
 
 from __future__ import annotations
@@ -63,9 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-# =============================================================================
 # Repository imports
-# =============================================================================
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -95,9 +55,7 @@ from roi_analysis import (  # noqa: E402
 )
 
 
-# =============================================================================
 # User settings
-# =============================================================================
 
 @dataclass(frozen=True)
 class Experiment:
@@ -114,10 +72,7 @@ class Experiment:
         return int(self.illumination_us + self.dark_us)
 
 
-# -------------------------------------------------------------------------
-# Put the four recordings (r_1.dat ... r_4.dat) in DATA_DIR, or change DATA_DIR.
-# The duration mapping below matches the r1-r4 experiment.
-# -------------------------------------------------------------------------
+# Recordings r_1.dat ... r_4.dat are expected in DATA_DIR.
 
 DATA_DIR = ROOT / "data" / "duration_experiment"
 
@@ -163,16 +118,14 @@ SKIP_BEFORE_TIME_US = 0
 OUTPUT_ROOT = ROOT / "duration_experiment_results"
 
 # If this JSON already exists, the same polygons are loaded without redrawing.
-# Delete it if the object/camera geometry has changed and you need new ROIs.
+# Delete it to redraw ROIs if the camera or object has moved.
 ROI_POLYGON_FILE = ROOT / "duration_experiment_rois.json"
 
 # Plot every ROI.  If False, plots only ROI_1.
 PLOT_ALL_ROIS = True
 
 
-# =============================================================================
 # Shared configurations
-# =============================================================================
 
 FLASH_SEARCH = FlashSearchConfig(
     first_red_search_duration_us=None,
@@ -213,9 +166,7 @@ ROI_CONFIG_AUTO = ROIConfig(
 )
 
 
-# =============================================================================
 # Utility functions
-# =============================================================================
 
 COLOURS = ("R", "G", "B")
 ESTIMATORS = (
@@ -789,9 +740,7 @@ def calculate_cross_duration_robustness(response_rows: list[dict]) -> list[dict]
     return output
 
 
-# =============================================================================
 # Plotting
-# =============================================================================
 
 def selected_rois(response_rows: list[dict]) -> list[str]:
     rois = sorted({row["roi"] for row in response_rows})
@@ -999,9 +948,7 @@ def plot_distance_from_1ms(
         plt.close(fig)
 
 
-# =============================================================================
 # Per-recording analysis
-# =============================================================================
 
 def analyse_recording(
     experiment: Experiment,
@@ -1070,9 +1017,7 @@ def analyse_recording(
     return all_measurements, all_summaries, all_repeatability
 
 
-# =============================================================================
 # Summary text
-# =============================================================================
 
 def write_summary(
     output_dir: Path,
@@ -1155,9 +1100,7 @@ def write_summary(
     )
 
 
-# =============================================================================
 # Main
-# =============================================================================
 
 def main() -> None:
     experiment_map = {experiment.name: experiment for experiment in EXPERIMENTS}
@@ -1195,9 +1138,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # ---------------------------------------------------------------------
     # 1. Open all recordings and verify the same sensor resolution.
-    # ---------------------------------------------------------------------
     recordings: dict[str, dict] = {}
     for experiment in EXPERIMENTS:
         recordings[experiment.name] = open_recording(experiment)
@@ -1211,9 +1152,7 @@ def main() -> None:
             f"Recordings do not share one sensor resolution: {sorted(resolutions)}"
         )
 
-    # ---------------------------------------------------------------------
     # 2. Detect timing independently in every recording.
-    # ---------------------------------------------------------------------
     detections = {}
     timing_configs = {}
     for experiment in EXPERIMENTS:
@@ -1227,9 +1166,7 @@ def main() -> None:
         detections[experiment.name] = detection
         timing_configs[experiment.name] = timing
 
-    # ---------------------------------------------------------------------
     # 3. Draw/load ROIs once from the reference recording.
-    # ---------------------------------------------------------------------
     ref_experiment = experiment_map[ROI_REFERENCE_EXPERIMENT]
     ref_recording = recordings[ROI_REFERENCE_EXPERIMENT]
     ref_detection = detections[ROI_REFERENCE_EXPERIMENT]
@@ -1249,9 +1186,7 @@ def main() -> None:
         ref_recording["height"],
     )
 
-    # ---------------------------------------------------------------------
     # 4. Visual alignment check in every recording using the SAME ROIs.
-    # ---------------------------------------------------------------------
     for experiment in EXPERIMENTS:
         make_alignment_check(
             experiment,
@@ -1268,9 +1203,7 @@ def main() -> None:
         f"{ROI_POLYGON_FILE.name}, realign the recordings, and redraw ROIs."
     )
 
-    # ---------------------------------------------------------------------
     # 5. FULL and FIXED_500US measurements for every recording.
-    # ---------------------------------------------------------------------
     all_measurements: list[dict] = []
     all_response_rows: list[dict] = []
     all_repeatability: list[dict] = []
@@ -1289,9 +1222,7 @@ def main() -> None:
         all_response_rows.extend(summaries)
         all_repeatability.extend(repeatability)
 
-    # ---------------------------------------------------------------------
     # 6. Combined quantitative outputs.
-    # ---------------------------------------------------------------------
     write_csv(output_dir / "all_measurements.csv", all_measurements)
     write_csv(output_dir / "duration_response_comparison.csv", all_response_rows)
     write_csv(output_dir / "duration_repeatability.csv", all_repeatability)
@@ -1301,9 +1232,7 @@ def main() -> None:
     write_csv(output_dir / "roi_separability.csv", separability)
     write_csv(output_dir / "cross_duration_robustness.csv", robustness)
 
-    # ---------------------------------------------------------------------
     # 7. Key plots.
-    # ---------------------------------------------------------------------
     plot_dir = output_dir / "plots"
     plot_dir.mkdir(exist_ok=True)
 

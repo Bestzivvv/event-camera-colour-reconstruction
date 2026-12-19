@@ -1,9 +1,7 @@
-"""Automatic first-flash detection and timing diagnostics.
+"""Find the first red flash in a recording and save timing plots.
 
-This module scans the retained DAT recording, keeps long silent intervals, and
-searches for one candidate R1 onset whose *entire fixed RGB schedule* is
-supported by the event statistics.  It does not independently move later
-flashes to local maxima.
+Only the first R onset is searched for; a candidate is accepted if the whole
+fixed RGB schedule after it matches the event activity.
 """
 
 from __future__ import annotations

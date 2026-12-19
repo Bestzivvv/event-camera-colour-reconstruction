@@ -1,9 +1,7 @@
-"""Fixed-period RGB temporal alignment for the event-camera experiment.
+"""Build the R/G/B time windows from the first detected onset.
 
-The important design choice from the original project is preserved here:
-only the first illumination onset is detected from the event stream.  All
-subsequent R/G/B windows are generated from the configured hardware period;
-they are not independently shifted to nearby event peaks.
+After the first onset, every window comes from the known hardware period
+instead of being snapped to nearby event peaks.
 """
 
 from __future__ import annotations
